@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Munjal Showa Limited — Investment Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #080c10;
+    --bg2: #0d1117;
+    --bg3: #161b22;
+    --bg4: #21262d;
+    --border: #30363d;
+    --green: #3fb950;
+    --green-dim: #1a4729;
+    --red: #f85149;
+    --red-dim: #4d1f1f;
+    --amber: #d29922;
+    --amber-dim: #3d2c00;
+    --blue: #58a6ff;
+    --blue-dim: #0d2340;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #484f58;
+    --mono: 'Courier New', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(8,12,16,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 32px;
+  }
+  .nav-brand { font-family: var(--mono); font-size: 13px; color: var(--green); letter-spacing: 2px; }
+  .nav-links { display: flex; gap: 24px; }
+  .nav-links a { color: var(--text2); text-decoration: none; font-size: 13px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-badge {
+    background: var(--amber-dim); color: var(--amber);
+    border: 1px solid var(--amber); border-radius: 4px;
+    padding: 4px 12px; font-size: 12px; font-family: var(--mono); font-weight: 700;
+  }
+  .nav-live {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg3); border: 1px solid var(--green); border-radius: 4px;
+    padding: 4px 10px; font-size: 11px; font-family: var(--mono); color: var(--green);
+  }
+  .live-dot {
+    width: 6px; height: 6px; background: var(--green); border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 80px 0; }
+
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    background: radial-gradient(ellipse at 20% 50%, rgba(210,153,34,0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(88,166,255,0.04) 0%, transparent 50%);
+    padding-top: 80px;
+  }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .hero-tag {
+    display: inline-block; background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text2); font-size: 11px; font-family: var(--mono);
+    padding: 4px 12px; border-radius: 4px; margin-bottom: 16px; letter-spacing: 1px;
+  }
+  .hero-company { font-size: 42px; font-weight: 700; line-height: 1.1; margin-bottom: 8px; }
+  .hero-ticker { font-family: var(--mono); color: var(--text2); font-size: 16px; margin-bottom: 24px; }
+  .hero-desc { color: var(--text2); font-size: 16px; line-height: 1.7; margin-bottom: 32px; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .hero-stat { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .hero-stat-label { font-size: 11px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .hero-stat-value { font-family: var(--mono); font-size: 20px; font-weight: 700; }
+  .green { color: var(--green); }
+  .amber { color: var(--amber); }
+  .blue { color: var(--blue); }
+  .red { color: var(--red); }
+
+  .verdict-card {
+    background: var(--bg3); border: 1px solid var(--amber); border-radius: 12px;
+    padding: 32px; position: relative; overflow: hidden;
+  }
+  .verdict-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--amber), var(--blue));
+  }
+  .verdict-label { font-size: 12px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .verdict-rec { font-size: 48px; font-weight: 900; color: var(--amber); font-family: var(--mono); letter-spacing: 4px; margin-bottom: 8px; }
+  .verdict-target { font-size: 18px; color: var(--text2); margin-bottom: 4px; }
+  .verdict-upside { font-size: 28px; font-weight: 700; color: var(--amber); }
+  .verdict-cmp { font-size: 14px; color: var(--text3); margin-top: 4px; }
+  .verdict-divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .verdict-range { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .verdict-range-label { font-size: 12px; color: var(--text3); }
+  .range-bar { height: 8px; background: var(--bg4); border-radius: 4px; position: relative; margin-bottom: 16px; }
+  .range-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--red) 0%, var(--amber) 40%, var(--green) 100%); width: 100%; }
+  .range-marker { position: absolute; top: -4px; width: 16px; height: 16px; background: white; border-radius: 50%; border: 2px solid var(--bg); transform: translateX(-50%); }
+  .range-labels { display: flex; justify-content: space-between; font-size: 12px; font-family: var(--mono); }
+  .range-labels .bear { color: var(--red); }
+  .range-labels .base { color: var(--amber); text-align: center; }
+  .range-labels .bull { color: var(--green); text-align: right; }
+
+  .section-tag {
+    display: inline-block; background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text3); font-size: 11px; font-family: var(--mono);
+    padding: 3px 10px; border-radius: 4px; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .section-title { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+  .section-subtitle { color: var(--text2); font-size: 16px; max-width: 640px; }
+
+  .corr-table-wrap { margin-top: 32px; overflow-x: auto; }
+  .corr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .corr-table th {
+    text-align: left; padding: 10px 14px; font-size: 11px; color: var(--text3);
+    letter-spacing: 1px; text-transform: uppercase; border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .corr-table td { padding: 11px 14px; border-bottom: 1px solid var(--bg4); vertical-align: middle; }
+  .corr-table tr:hover td { background: var(--bg3); }
+  .corr-demo { font-family: var(--mono); color: var(--text3); }
+  .corr-live { font-family: var(--mono); font-weight: 700; }
+  .corr-status { padding: 3px 8px; border-radius: 3px; font-size: 11px; font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+  .status-alert { background: var(--red-dim); color: var(--red); }
+  .status-moderate { background: var(--amber-dim); color: var(--amber); }
+  .status-ok { background: var(--green-dim); color: var(--green); }
+  .status-new { background: var(--blue-dim); color: var(--blue); }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  .summary-card {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 12px;
+    padding: 28px; transition: border-color 0.2s, transform 0.2s;
+  }
+  .summary-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .summary-icon { font-size: 32px; margin-bottom: 16px; }
+  .summary-card-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .summary-card-text { color: var(--text2); font-size: 14px; line-height: 1.7; }
+  .summary-card-highlight { margin-top: 16px; background: var(--bg4); border-radius: 6px; padding: 10px 14px; font-size: 13px; font-family: var(--mono); color: var(--amber); }
+
+  .dcf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 40px; }
+  .dcf-explainer { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+  .dcf-explainer h3 { font-size: 18px; margin-bottom: 12px; }
+  .dcf-explainer p { color: var(--text2); font-size: 14px; line-height: 1.7; margin-bottom: 16px; }
+  .scenario-cards { display: flex; flex-direction: column; gap: 12px; }
+  .scenario-card { border-radius: 8px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .scenario-card.bull { background: var(--green-dim); border: 1px solid var(--green); }
+  .scenario-card.base { background: var(--amber-dim); border: 1px solid var(--amber); }
+  .scenario-card.bear { background: var(--red-dim); border: 1px solid var(--red); }
+  .scenario-name { font-weight: 600; font-size: 14px; }
+  .scenario-name.bull { color: var(--green); }
+  .scenario-name.base { color: var(--amber); }
+  .scenario-name.bear { color: var(--red); }
+  .scenario-price { font-family: var(--mono); font-size: 24px; font-weight: 700; }
+  .scenario-price.bull { color: var(--green); }
+  .scenario-price.base { color: var(--amber); }
+  .scenario-price.bear { color: var(--red); }
+  .scenario-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+  .metric-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 20px; text-align: center; transition: border-color 0.2s; }
+  .metric-card:hover { border-color: var(--blue); }
+  .metric-value { font-family: var(--mono); font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+  .metric-label { font-size: 12px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .metric-context { font-size: 12px; color: var(--text2); }
+  .metric-badge { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-family: var(--mono); font-weight: 700; }
+  .badge-good { background: var(--green-dim); color: var(--green); }
+  .badge-ok { background: var(--amber-dim); color: var(--amber); }
+  .badge-watch { background: var(--red-dim); color: var(--red); }
+
+  .csi-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; margin-top: 40px; }
+  .csi-score-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 32px; text-align: center; }
+  .csi-number { font-family: var(--mono); font-size: 64px; font-weight: 900; color: var(--amber); }
+  .csi-grade { font-size: 18px; color: var(--amber); margin-bottom: 8px; letter-spacing: 3px; font-family: var(--mono); }
+  .csi-meter { height: 10px; background: var(--bg4); border-radius: 5px; margin: 16px 0; overflow: hidden; }
+  .csi-fill { height: 100%; border-radius: 5px; background: var(--amber); transition: width 1s ease; }
+  .streams-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+  .stream-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .stream-label { width: 160px; font-size: 14px; flex-shrink: 0; }
+  .stream-weight { width: 40px; text-align: right; font-size: 12px; color: var(--text3); font-family: var(--mono); flex-shrink: 0; }
+  .stream-bar-bg { flex: 1; height: 8px; background: var(--bg4); border-radius: 4px; overflow: hidden; }
+  .stream-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .stream-score { width: 50px; text-align: right; font-family: var(--mono); font-size: 13px; flex-shrink: 0; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+  .panel { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+  .panel h3 { font-size: 18px; margin-bottom: 6px; }
+  .panel-subtitle { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+  .bs-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .bs-stat { background: var(--bg4); border-radius: 8px; padding: 14px; text-align: center; }
+  .bs-stat-value { font-family: var(--mono); font-size: 22px; font-weight: 700; }
+  .bs-stat-label { font-size: 11px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+  .bs-highlight { margin-top: 16px; background: var(--green-dim); border: 1px solid var(--green); border-radius: 8px; padding: 12px; text-align: center; }
+  .comps-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .comps-table th { text-align: left; padding: 8px 10px; font-size: 11px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  .comps-table td { padding: 10px 10px; border-bottom: 1px solid var(--bg4); }
+  .comps-table tr.highlight td { color: var(--amber); }
+  .comps-table tr.highlight td:first-child { font-weight: 700; }
+
+  .wacc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 40px; }
+  .wacc-build { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+  .wacc-build h3 { font-size: 16px; margin-bottom: 20px; color: var(--text2); }
+  .wacc-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--bg4); font-size: 14px; }
+  .wacc-row:last-child { border-bottom: none; font-weight: 700; font-size: 16px; }
+  .wacc-row:last-child .wacc-val { color: var(--amber); font-family: var(--mono); }
+  .wacc-key { color: var(--text2); }
+  .wacc-val { font-family: var(--mono); }
+
+  .jargon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .jargon-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 0; overflow: hidden; cursor: pointer; transition: border-color 0.2s; }
+  .jargon-card:hover { border-color: var(--blue); }
+  .jargon-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .jargon-term { font-size: 14px; font-weight: 600; }
+  .jargon-toggle { color: var(--text3); font-size: 18px; }
+  .jargon-body { padding: 0 20px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; }
+  .jargon-body.open { max-height: 260px; padding: 0 20px 16px; }
+  .jargon-simple { font-size: 13px; color: var(--green); margin-bottom: 8px; font-weight: 600; }
+  .jargon-detail { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .jargon-example { margin-top: 10px; background: var(--bg4); border-radius: 6px; padding: 8px 12px; font-size: 12px; color: var(--text3); border-left: 3px solid var(--amber); }
+
+  .risk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 40px; }
+  .risk-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: flex; gap: 16px; align-items: flex-start; }
+  .risk-icon { font-size: 24px; flex-shrink: 0; }
+  .risk-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .risk-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .risk-severity { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 10px; font-family: var(--mono); font-weight: 700; margin-top: 8px; letter-spacing: 1px; }
+  .sev-high { background: var(--red-dim); color: var(--red); }
+  .sev-med { background: var(--amber-dim); color: var(--amber); }
+
+  .alert-banner { background: var(--amber-dim); border: 1px solid var(--amber); border-radius: 8px; padding: 14px 20px; margin-top: 20px; font-size: 13px; color: var(--amber); font-family: var(--mono); line-height: 1.7; }
+  .vrs-tag { display: inline-block; background: var(--blue-dim); color: var(--blue); border: 1px solid var(--blue); border-radius: 3px; padding: 2px 8px; font-size: 11px; font-family: var(--mono); font-weight: 700; }
+
+  footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 40px 0; text-align: center; }
+  .footer-logo { font-family: var(--mono); font-size: 14px; color: var(--green); margin-bottom: 8px; letter-spacing: 2px; }
+  .footer-text { color: var(--text3); font-size: 12px; line-height: 1.8; max-width: 620px; margin: 0 auto; }
+  .footer-badges { display: flex; gap: 10px; justify-content: center; margin: 16px 0; flex-wrap: wrap; }
+  .footer-badge { background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 11px; font-family: var(--mono); color: var(--text2); }
+
+  .section-divider { border: none; border-top: 1px solid var(--border); }
+  .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+  .chart-wrap { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; }
+  .chart-title { font-size: 14px; color: var(--text2); margin-bottom: 16px; font-family: var(--mono); }
+
+  @media (max-width: 768px) {
+    .hero-grid, .dcf-grid, .csi-grid, .two-col, .wacc-grid { grid-template-columns: 1fr; }
+    .summary-grid, .jargon-grid { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    nav { padding: 12px 16px; }
+    .nav-links { display: none; }
+    .hero-company { font-size: 28px; }
+    .verdict-rec { font-size: 36px; }
+    .container { padding: 0 16px; }
+    section { padding: 60px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">FINANCE AUTOMATIONS</div>
+  <div class="nav-links">
+    <a href="#summary">Summary</a>
+    <a href="#corroboration">Corroboration</a>
+    <a href="#valuation">Valuation</a>
+    <a href="#health">Health</a>
+    <a href="#sentiment">Sentiment</a>
+    <a href="#risks">Risks</a>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <div class="nav-live"><span class="live-dot"></span>LIVE DATA</div>
+    <div class="nav-badge">ACCUMULATE &#9650; 26.8%</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="fade-up">
+        <div class="hero-tag">NSE: MUNJALSHOW &nbsp;|&nbsp; BSE: 520043 &nbsp;|&nbsp; SOURCE: SCREENER.IN + BUSINESSTODAY &nbsp;|&nbsp; 31 MAR 2026</div>
+        <h1 class="hero-company">Munjal Showa<br>Limited</h1>
+        <div class="hero-ticker">Auto Ancillary &middot; Shock Absorbers &middot; Front Forks &nbsp;|&nbsp; Small Cap</div>
+        <p class="hero-desc">
+          Manufacturer of shock absorbers and front forks for two-wheelers.
+          JV: Munjal (Hero group) + Showa Corporation (Japan).
+          ~88% revenue concentration in Hero MotoCorp. Completely debt-free.
+          Q3 FY26 includes one-time VRS restructuring charge — TTM metrics are distorted;
+          FY25 annual figures used for valuation.
+        </p>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-label">CMP (Live)</div>
+            <div class="hero-stat-value blue">&#8377;110.46</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">DCF Target (Base)</div>
+            <div class="hero-stat-value amber">&#8377;140</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Upside</div>
+            <div class="hero-stat-value amber">+26.8%</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Div Yield (Live)</div>
+            <div class="hero-stat-value green">4.07%</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Market Cap</div>
+            <div class="hero-stat-value">&#8377;442 Cr</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">52W Range</div>
+            <div class="hero-stat-value" style="font-size:14px;color:var(--text2)">&#8377;104 &ndash; &#8377;157</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fade-up" style="transition-delay:0.2s">
+        <div class="verdict-card">
+          <div class="verdict-label">ANALYST VERDICT &mdash; LIVE RECALIBRATED</div>
+          <div class="verdict-rec">ACCUMULATE</div>
+          <div class="verdict-target">12-Month Price Target (DCF Base Case)</div>
+          <div class="verdict-upside">&#8377;140 &nbsp;<span style="font-size:18px;color:var(--text2)">/ +26.8% upside</span></div>
+          <div class="verdict-cmp">vs. CMP &#8377;110.46 &nbsp;&mdash;&nbsp; <span style="color:var(--blue)">P/B 0.66&times; (below book &#8377;167)</span></div>
+          <hr class="verdict-divider">
+          <div class="verdict-range">
+            <div class="verdict-range-label">Bear &#8377;105</div>
+            <div class="verdict-range-label">&#8594; CMP &#8377;110.46</div>
+            <div class="verdict-range-label">Bull &#8377;185</div>
+          </div>
+          <div class="range-bar">
+            <div class="range-fill"></div>
+            <div class="range-marker" style="left: 7%"></div>
+          </div>
+          <div class="range-labels">
+            <span class="bear">&#8377;105</span>
+            <span class="base">&#8377;140 Base</span>
+            <span class="bull">&#8377;185</span>
+          </div>
+          <div style="margin-top:16px;background:var(--bg4);border-radius:6px;padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.7;">
+            <strong style="color:var(--amber)">Why ACCUMULATE, not BUY:</strong>
+            36/8 bearish-bullish technicals. ROE 3.9% vs WACC 13.65% &mdash; below cost of capital.
+            VRS distorting TTM. But: 4.07% dividend yield + P/B 0.66&times; + &#8377;0 debt = floor is real.
+            Buy on dips below &#8377;105; scale up toward &#8377;120 for 12M hold.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- PLAIN ENGLISH SUMMARY -->
+<section id="summary">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-tag">PLAIN ENGLISH SUMMARY</div>
+      <h2 class="section-title">What Does This All Mean?</h2>
+      <p class="section-subtitle">No jargon. The three things you actually need to know before deciding anything.</p>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card fade-up">
+        <div class="summary-icon">&#127981;</div>
+        <div class="summary-card-title">What does this company actually do?</div>
+        <div class="summary-card-text">
+          Every time Hero sells a motorcycle, Munjal Showa supplies the shock absorbers &mdash;
+          those parts that absorb road bumps. They have been doing this since 1985 as a
+          joint venture with Japan's Showa Corporation, the world's largest suspension maker.
+          FY25 revenue: &#8377;1,250 Crores. Zero debt.
+        </div>
+        <div class="summary-card-highlight">~88% of every rupee earned comes from Hero MotoCorp</div>
+      </div>
+      <div class="summary-card fade-up" style="transition-delay:0.1s">
+        <div class="summary-icon">&#128202;</div>
+        <div class="summary-card-title">Should I consider investing?</div>
+        <div class="summary-card-text">
+          Our live DCF values the stock at <strong style="color:var(--amber)">&#8377;140 base case</strong> &mdash;
+          27% above the current price of &#8377;110.46. It is debt-free, pays a
+          <strong style="color:var(--green)">4.07% dividend yield</strong>, and trades at 0.66&times;
+          its book value of &#8377;167. Not a growth stock. A dividend-paying value play with
+          balance sheet protection.
+        </div>
+        <div class="summary-card-highlight">ACCUMULATE &mdash; collect dividends, wait for margin recovery post-VRS</div>
+      </div>
+      <div class="summary-card fade-up" style="transition-delay:0.2s">
+        <div class="summary-icon">&#9888;&#65039;</div>
+        <div class="summary-card-title">What is the biggest risk?</div>
+        <div class="summary-card-text">
+          Operating margins are razor-thin at 2% &mdash; the business earns &#8377;2 on every &#8377;100 of
+          sales. ROE of 3.9% is well below the 13.65% cost of equity, meaning the company
+          is not earning enough to justify its capital. Revenue CAGR over 5 years is actually
+          <strong style="color:var(--red)">&minus;1%</strong>. VRS charges have further
+          depressed near-term earnings.
+        </div>
+        <div class="summary-card-highlight">2% OPM + single-customer dependency + ROE below WACC = watch closely</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- DATA CORROBORATION -->
+<section id="corroboration" style="padding:60px 0;">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-tag">DATA CORROBORATION</div>
+      <h2 class="section-title">Pipeline Estimates vs. Live Market Data</h2>
+      <p class="section-subtitle">Every figure verified against Screener.in and BusinessToday as of 31 Mar 2026. Divergences &ge;25% flagged in red.</p>
+    </div>
+    <div class="corr-table-wrap fade-up">
+      <table class="corr-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Demo Model (Synthetic)</th>
+            <th>Live Data &mdash; 31 Mar 2026</th>
+            <th>Source</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Current Market Price</strong></td>
+            <td class="corr-demo">&#8377;190.00</td>
+            <td class="corr-live red">&#8377;110.46</td>
+            <td style="font-size:11px;color:var(--text3)">BusinessToday / NSE</td>
+            <td><span class="corr-status status-alert">&#9660; 42% DIVERGED</span></td>
+          </tr>
+          <tr>
+            <td><strong>Market Cap</strong></td>
+            <td class="corr-demo">&#8377;532 Cr</td>
+            <td class="corr-live red">&#8377;442 Cr</td>
+            <td style="font-size:11px;color:var(--text3)">BusinessToday</td>
+            <td><span class="corr-status status-moderate">&#9660; 17% MODERATE</span></td>
+          </tr>
+          <tr>
+            <td><strong>P/E Ratio (TTM)</strong></td>
+            <td class="corr-demo">6.1&times;</td>
+            <td class="corr-live green">13.8&times;</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-alert">&#9650; 126% DIVERGED</span></td>
+          </tr>
+          <tr>
+            <td><strong>P/B Ratio</strong></td>
+            <td class="corr-demo">Not modelled</td>
+            <td class="corr-live amber">0.66&times;</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-new">NEW DATA POINT</span></td>
+          </tr>
+          <tr>
+            <td><strong>Book Value / Share</strong></td>
+            <td class="corr-demo">Not modelled</td>
+            <td class="corr-live green">&#8377;167</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-new">NEW DATA POINT</span></td>
+          </tr>
+          <tr>
+            <td><strong>EBITDA / OPM %</strong></td>
+            <td class="corr-demo">9.5%</td>
+            <td class="corr-live red">2.0%</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-alert">&#9660; 79% DIVERGED</span></td>
+          </tr>
+          <tr>
+            <td><strong>ROE (FY25 Annual)</strong></td>
+            <td class="corr-demo">15.2%</td>
+            <td class="corr-live red">3.9%</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-alert">&#9660; 74% DIVERGED</span></td>
+          </tr>
+          <tr>
+            <td><strong>ROCE (TTM)*</strong></td>
+            <td class="corr-demo">14.2%</td>
+            <td class="corr-live red">0.27%</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in (*VRS distorted)</td>
+            <td><span class="corr-status status-alert">VRS DISTORTION</span></td>
+          </tr>
+          <tr>
+            <td><strong>Revenue FY25</strong></td>
+            <td class="corr-demo">&#8377;1,250 Cr (est.)</td>
+            <td class="corr-live green">&#8377;1,250 Cr &#10003;</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-ok">CONFIRMED</span></td>
+          </tr>
+          <tr>
+            <td><strong>Net Profit FY25</strong></td>
+            <td class="corr-demo">&#8377;29 Cr (est.)</td>
+            <td class="corr-live green">&#8377;29 Cr &#10003;</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-ok">CONFIRMED</span></td>
+          </tr>
+          <tr>
+            <td><strong>Borrowings</strong></td>
+            <td class="corr-demo">&#8377;0 (debt-free)</td>
+            <td class="corr-live green">&#8377;0 &#10003;</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-ok">CONFIRMED</span></td>
+          </tr>
+          <tr>
+            <td><strong>Revenue CAGR 5Y</strong></td>
+            <td class="corr-demo">Not modelled</td>
+            <td class="corr-live red">&minus;1%</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-alert">NEGATIVE &mdash; FLAG</span></td>
+          </tr>
+          <tr>
+            <td><strong>Promoter Holding</strong></td>
+            <td class="corr-demo">65.02%</td>
+            <td class="corr-live green">65.02% &#10003;</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-ok">CONFIRMED</span></td>
+          </tr>
+          <tr>
+            <td><strong>Dividend Yield</strong></td>
+            <td class="corr-demo">Not modelled</td>
+            <td class="corr-live green">4.07%</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-new">KEY POSITIVE</span></td>
+          </tr>
+          <tr>
+            <td><strong>FCF FY25</strong></td>
+            <td class="corr-demo">Proxy used</td>
+            <td class="corr-live green">&#8377;31 Cr (actual)</td>
+            <td style="font-size:11px;color:var(--text3)">Screener.in</td>
+            <td><span class="corr-status status-ok">ACTUAL CONFIRMED</span></td>
+          </tr>
+          <tr>
+            <td><strong>DCF Target / Recommendation</strong></td>
+            <td class="corr-demo">&#8377;472 / BUY</td>
+            <td class="corr-live amber">&#8377;140 / ACCUMULATE</td>
+            <td style="font-size:11px;color:var(--text3)">Recalibrated live DCF</td>
+            <td><span class="corr-status status-alert">&#9660; 70% RECALIBRATED</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="alert-banner fade-up">
+      CRITICAL: Three divergences drove the recommendation downgrade from BUY to ACCUMULATE &mdash; OPM was 9.5% in demo vs 2.0% actual (&minus;79%), ROE was 15.2% in demo vs 3.9% actual (&minus;74%), and CMP was seeded at &#8377;190 vs live &#8377;110.46 (&minus;42%). All prior demo valuations were based on synthetic data generated before live scraping was operational. This report now runs on live-fetched financials only.
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- VALUATION / DCF -->
+<section id="valuation">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-tag">DCF VALUATION &mdash; LIVE RECALIBRATED</div>
+      <h2 class="section-title">What Is This Stock Actually Worth?</h2>
+      <p class="section-subtitle">Anchored to FY25 actual FCF of &#8377;31 Cr (Screener.in). WACC 13.65% (pure equity, zero debt). Net cash/investments estimated &#8377;200 Cr (&#8377;50/share) added to enterprise value.</p>
+    </div>
+
+    <div class="dcf-grid">
+      <div class="fade-up">
+        <div class="dcf-explainer">
+          <h3>How We Calculated This</h3>
+          <p>
+            Think of the company as a cash-generating machine. We asked:
+            <em>"If I owned this machine for 5 years, how much cash would it produce &mdash;
+            and what is that worth today?"</em> This is
+            <strong style="color:var(--blue)">Discounted Cash Flow (DCF)</strong>.
+          </p>
+          <p>
+            Anchored to FY25 actual FCF of <strong style="color:var(--green)">&#8377;31 Cr</strong>.
+            Since borrowings are &#8377;0, WACC equals pure cost of equity:
+            <strong style="color:var(--amber)">13.65%</strong>.
+            Net liquid investments of ~&#8377;200 Cr (implied from &#8377;12 Cr annual other income
+            at 6% yield) add &#8377;50/share to intrinsic value.
+          </p>
+          <p>
+            <span class="vrs-tag">VRS SIGNAL</span> Q3 FY26 Voluntary Retirement Scheme
+            charge of &#8377;2.2 Cr is one-time. Post-VRS, the headcount cost base drops &mdash;
+            a potential margin recovery catalyst for FY27. Watch for FY27 OPM above 2.5%.
+          </p>
+          <p style="margin-bottom:0;">
+            Even in the <span style="color:var(--red)">bear case</span> (WACC 15%, TGR 3%),
+            intrinsic value is &#8377;105 &mdash; only 5% below CMP. The balance sheet
+            (book value &#8377;167, zero debt) caps the downside.
+          </p>
+        </div>
+
+        <div class="chart-wrap" style="margin-top:20px;">
+          <div class="chart-title">// DCF Sensitivity &mdash; WACC vs Terminal Growth Rate (&#8377;/share, live FCF basis)</div>
+          <canvas id="sensitivityChart" height="180"></canvas>
+        </div>
+      </div>
+
+      <div class="fade-up" style="transition-delay:0.15s">
+        <div class="scenario-cards">
+          <div class="scenario-card bull">
+            <div>
+              <div class="scenario-name bull">BULL CASE</div>
+              <div class="scenario-desc">VRS pays off, OPM recovers to 3%, revenue 8% CAGR. WACC 12%, TGR 5%.</div>
+            </div>
+            <div style="text-align:right">
+              <div class="scenario-price bull">&#8377;185</div>
+              <div style="font-size:12px;color:var(--green)">+67.5% upside</div>
+            </div>
+          </div>
+          <div class="scenario-card base">
+            <div>
+              <div class="scenario-name base">BASE CASE</div>
+              <div class="scenario-desc">Stable Hero volumes, 5% FCF growth, flat 2% OPM. WACC 13.65%, TGR 4%.</div>
+            </div>
+            <div style="text-align:right">
+              <div class="scenario-price base">&#8377;140</div>
+              <div style="font-size:12px;color:var(--amber)">+26.8% upside</div>
+            </div>
+          </div>
+          <div class="scenario-card bear">
+            <div>
+              <div class="scenario-name bear">BEAR CASE</div>
+              <div class="scenario-desc">Hero volumes drop, margins compress further, VRS ongoing. WACC 15%, TGR 3%.</div>
+            </div>
+            <div style="text-align:right">
+              <div class="scenario-price bear">&#8377;105</div>
+              <div style="font-size:12px;color:var(--red)">&minus;4.9% downside</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wacc-grid" style="margin-top:20px;grid-template-columns:1fr;">
+          <div class="wacc-build">
+            <h3>WACC Build-Up &mdash; Pure Equity (Debt = &#8377;0)</h3>
+            <div class="wacc-row">
+              <span class="wacc-key">Risk-Free Rate (10Y Gsec)</span>
+              <span class="wacc-val">7.15%</span>
+            </div>
+            <div class="wacc-row">
+              <span class="wacc-key">Equity Risk Premium (India)</span>
+              <span class="wacc-val">7.65%</span>
+            </div>
+            <div class="wacc-row">
+              <span class="wacc-key">Beta (MUNJALSHOW, live)</span>
+              <span class="wacc-val">0.85&times;</span>
+            </div>
+            <div class="wacc-row">
+              <span class="wacc-key">Cost of Equity = 7.15 + (0.85 &times; 7.65)</span>
+              <span class="wacc-val">13.65%</span>
+            </div>
+            <div class="wacc-row">
+              <span class="wacc-key">Cost of Debt</span>
+              <span class="wacc-val" style="color:var(--text3)">N/A &mdash; Debt = &#8377;0</span>
+            </div>
+            <div class="wacc-row">
+              <span class="wacc-key" style="color:var(--text);">&rarr; Final WACC</span>
+              <span class="wacc-val">13.65%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-wrap fade-up" style="margin-top:32px;">
+      <div class="chart-title">// Revenue &amp; Operating Profit &mdash; FY23&ndash;FY25 Actual + FY26&ndash;FY28 Base Projection (&#8377; Crores)</div>
+      <canvas id="projectionChart" height="120"></canvas>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- FINANCIAL HEALTH -->
+<section id="health">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-tag">FINANCIAL HEALTH &mdash; LIVE RATIOS</div>
+      <h2 class="section-title">Is the Company Financially Healthy?</h2>
+      <p class="section-subtitle">All ratios sourced live. *TTM ROE/ROCE distorted by VRS exceptional charge in Q3 FY26. FY25 annual shown where more representative.</p>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-card fade-up">
+        <div class="metric-label">Rev CAGR 3Y</div>
+        <div class="metric-value amber">6%</div>
+        <div class="metric-context">FY22&ndash;FY25 compound</div>
+        <div class="metric-badge badge-ok">SLOW GROWTH</div>
+      </div>
+      <div class="metric-card fade-up" style="transition-delay:0.05s">
+        <div class="metric-label">OPM FY25</div>
+        <div class="metric-value red">2.0%</div>
+        <div class="metric-context">Razor-thin operating margin</div>
+        <div class="metric-badge badge-watch">COMPRESS RISK</div>
+      </div>
+      <div class="metric-card fade-up" style="transition-delay:0.1s">
+        <div class="metric-label">ROE FY25</div>
+        <div class="metric-value red">3.9%</div>
+        <div class="metric-context">vs WACC 13.65% &mdash; value destruction</div>
+        <div class="metric-badge badge-watch">BELOW WACC</div>
+      </div>
+      <div class="metric-card fade-up" style="transition-delay:0.15s">
+        <div class="metric-label">ROE 3Y Avg</div>
+        <div class="metric-value amber">3%</div>
+        <div class="metric-context">Persistent below-WACC returns</div>
+        <div class="metric-badge badge-watch">STRUCTURAL</div>
+      </div>
+      <div class="metric-card fade-up" style="transition-delay:0.2s">
+        <div class="metric-label">Div Yield</div>
+        <div class="metric-value green">4.07%</div>
+        <div class="metric-context">Payout 62% &mdash; sustainable</div>
+        <div class="metric-badge badge-good">INCOME FLOOR</div>
+      </div>
+      <div class="metric-card fade-up" style="transition-delay:0.25s">
+        <div class="metric-label">Debt / Equity</div>
+        <div class="metric-value green">0.00&times;</div>
+        <div class="metric-context">Completely debt-free</div>
+        <div class="metric-badge badge-good">DEBT-FREE</div>
+      </div>
+      <div class="metric-card fade-up" style="transition-delay:0.3s">
+        <div class="metric-label">FCF Yield</div>
+        <div class="metric-value green">7.0%</div>
+        <div class="metric-context">FCF &#8377;31 Cr / MCap &#8377;442 Cr</div>
+        <div class="metric-badge badge-good">STRONG CASH</div>
+      </div>
+      <div class="metric-card fade-up" style="transition-delay:0.35s">
+        <div class="metric-label">P/B Ratio</div>
+        <div class="metric-value green">0.66&times;</div>
+        <div class="metric-context">CMP &#8377;110 vs Book &#8377;167</div>
+        <div class="metric-badge badge-good">BELOW BOOK</div>
+      </div>
+    </div>
+
+    <div class="chart-wrap fade-up" style="margin-top:32px;">
+      <div class="chart-title">// Peer Comparison &mdash; Key Ratios Radar (Live Data)</div>
+      <canvas id="peerRadar" height="140"></canvas>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SENTIMENT / PULSE -->
+<section id="sentiment">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-tag">PULSE &mdash; COMPOUND SENTIMENT INDEX</div>
+      <h2 class="section-title">What's the Mood Around This Stock?</h2>
+      <p class="section-subtitle">Four signals, each weighted by predictive value. Price/volume reflects live technicals: 36 bearish vs 8 bullish indicators (multibagg.ai, 31 Mar 2026).</p>
+    </div>
+    <div class="csi-grid">
+      <div class="csi-score-card fade-up">
+        <div style="font-size:12px;color:var(--text3);letter-spacing:2px;margin-bottom:8px;">CSI SCORE</div>
+        <div class="csi-number" id="csiCounter">0.00</div>
+        <div class="csi-grade">NEUTRAL</div>
+        <div class="csi-meter"><div class="csi-fill" id="csiFill" style="width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);font-family:var(--mono);">
+          <span>&minus;1.0 BAD</span><span>0 NEUTRAL</span><span>+1.0 GOOD</span>
+        </div>
+        <div class="csi-desc" style="margin-top:16px;">
+          Score near zero: dividend and asset positives offset by bearish technical setup and margin pressure.
+          Price is down 16.2% in past month with 36 of 46 technical signals bearish.
+          4.07% dividend yield provides a tangible return floor.
+        </div>
+      </div>
+      <div class="streams-card fade-up" style="transition-delay:0.15s">
+        <h3 style="font-size:16px;margin-bottom:6px;">What's Driving the Score?</h3>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:20px;">Four data streams, each weighted by how strongly they predict 6-month forward returns.</p>
+        <div class="stream-row">
+          <div class="stream-label">&#128240; News Coverage</div>
+          <div class="stream-weight">30%</div>
+          <div class="stream-bar-bg"><div class="stream-bar-fill" id="bar-news" style="width:0%"></div></div>
+          <div class="stream-score" id="score-news">0.00</div>
+        </div>
+        <div class="stream-row">
+          <div class="stream-label">&#127908; Mgmt Tone</div>
+          <div class="stream-weight">35%</div>
+          <div class="stream-bar-bg"><div class="stream-bar-fill" id="bar-mgmt" style="width:0%"></div></div>
+          <div class="stream-score" id="score-mgmt">0.00</div>
+        </div>
+        <div class="stream-row">
+          <div class="stream-label">&#127970; Corporate Actions</div>
+          <div class="stream-weight">25%</div>
+          <div class="stream-bar-bg"><div class="stream-bar-fill" id="bar-corp" style="width:0%"></div></div>
+          <div class="stream-score" id="score-corp">0.00</div>
+        </div>
+        <div class="stream-row">
+          <div class="stream-label">&#128200; Price &amp; Volume</div>
+          <div class="stream-weight">10%</div>
+          <div class="stream-bar-bg"><div class="stream-bar-fill" id="bar-price" style="width:0%"></div></div>
+          <div class="stream-score" id="score-price">0.00</div>
+        </div>
+        <div style="margin-top:20px;background:var(--bg4);border-radius:8px;padding:14px;">
+          <div style="font-size:12px;color:var(--text3);margin-bottom:8px;">INTERPRETATION</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">
+            Corporate actions score highest: debt-free + 4.07% dividend + zero promoter pledging + stable 65.02% holding.
+            Management tone positive post-VRS (cost discipline signal).
+            Price/volume signal strongly negative: &minus;16.2% in 1 month, 36/46 bearish technicals.
+            <strong style="color:var(--amber)">Near-zero CSI = neither a screaming buy nor a sell. Patience rewarded.</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- BALANCE SHEET FORTRESS + PEER COMPS -->
+<section>
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-tag">BALANCE SHEET FORTRESS + PEER COMPS</div>
+      <h2 class="section-title">Asset Backing &amp; Industry Positioning</h2>
+      <p class="section-subtitle">With &#8377;828 Cr total assets, &#8377;0 debt, and market cap &#8377;442 Cr, the company trades at a significant discount to its net asset value.</p>
+    </div>
+    <div class="two-col">
+      <div class="panel fade-up">
+        <h3>Balance Sheet Fortress</h3>
+        <p class="panel-subtitle">
+          Traditional LBO analysis does not apply here. Operating EBITDA of ~&#8377;25 Cr cannot support
+          meaningful leverage on a &#8377;442 Cr enterprise. The investment case instead rests on
+          asset backing: the stock trades at a 34% discount to net book value.
+        </p>
+        <div class="bs-stats">
+          <div class="bs-stat">
+            <div class="bs-stat-value blue">&#8377;828 Cr</div>
+            <div class="bs-stat-label">Total Assets</div>
+          </div>
+          <div class="bs-stat">
+            <div class="bs-stat-value green">&#8377;0</div>
+            <div class="bs-stat-label">Total Borrowings</div>
+          </div>
+          <div class="bs-stat">
+            <div class="bs-stat-value green">&#8377;167</div>
+            <div class="bs-stat-label">Book Value / Share</div>
+          </div>
+          <div class="bs-stat">
+            <div class="bs-stat-value amber">&#8377;37 Cr</div>
+            <div class="bs-stat-label">Operating Cash Flow</div>
+          </div>
+        </div>
+        <div class="bs-highlight">
+          <div style="font-family:var(--mono);color:var(--green);font-size:14px;font-weight:700;">P/B 0.66&times; &mdash; Buying &#8377;167 of net assets for &#8377;110.46</div>
+        </div>
+        <div style="margin-top:14px;font-size:12px;color:var(--text2);line-height:1.7;">
+          <strong style="color:var(--green)">Dividend floor:</strong> &#8377;4.50/share dividend (EPS &#8377;7.26, payout 62%) = 4.07% yield
+          even on depressed FY25 earnings. Cash conversion cycle: 33 days. Debtor days: 49 days.
+          <br><br>
+          <strong style="color:var(--blue)">Implied discount:</strong> &#8377;167 book &minus; &#8377;110.46 CMP = &#8377;56.54/share of book value unlocked if the stock re-rates to 1&times; P/B.
+        </div>
+      </div>
+
+      <div class="panel fade-up" style="transition-delay:0.15s">
+        <h3>Peer Comparison (Live Data)</h3>
+        <p class="panel-subtitle">
+          Real peers from live market data. MUNJALSHOW trades at a 25% P/E discount to peer median.
+          The discount is partly justified by weak ROE &mdash; but the balance sheet quality is superior.
+        </p>
+        <table class="comps-table">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>P/E</th>
+              <th>ROE</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>MENONBE</td><td>18.41&times;</td><td>17.16%</td><td style="color:var(--text2);font-size:12px;">Quality operator</td></tr>
+            <tr><td>HINDCOMPOS</td><td>20.37&times;</td><td>3.42%</td><td style="color:var(--text2);font-size:12px;">Similar ROE profile</td></tr>
+            <tr><td>ZFSTEERING</td><td>31.57&times;</td><td>2.24%</td><td style="color:var(--text2);font-size:12px;">Growth premium</td></tr>
+            <tr><td>TRITONV</td><td>17.00&times;</td><td>&mdash;</td><td style="color:var(--text2);font-size:12px;">Comparable</td></tr>
+            <tr><td>VELJAN</td><td>13.55&times;</td><td>&mdash;</td><td style="color:var(--text2);font-size:12px;">In-line</td></tr>
+            <tr><td style="color:var(--text3)">Peer Median</td><td style="color:var(--text3)">18.41&times;</td><td style="color:var(--text3)">&mdash;</td><td style="color:var(--text3);font-size:12px;">&mdash;</td></tr>
+            <tr class="highlight">
+              <td>MUNJALSHOW</td>
+              <td>13.8&times; <span style="color:var(--green);font-family:var(--mono);">(&minus;25%)</span></td>
+              <td>3.9%</td>
+              <td style="font-size:12px;">Below median; debt-free edge</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:14px;font-size:12px;color:var(--text2);line-height:1.6;">
+          At 13.8&times; vs peer median 18.4&times;, Munjal Showa is the cheapest on P/E.
+          However, MENONBE earns 17.16% ROE vs Munjal's 3.9% &mdash; the quality gap explains most of the discount.
+          <strong style="color:var(--amber)">Margin recovery to 3% OPM would change the picture significantly.</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- RISKS -->
+<section id="risks">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-tag">RISK REGISTER</div>
+      <h2 class="section-title">What Could Go Wrong?</h2>
+      <p class="section-subtitle">Updated risk register incorporating live data. VRS transition and margin compression added as active risk factors.</p>
+    </div>
+    <div class="risk-grid">
+      <div class="risk-card fade-up">
+        <div class="risk-icon">&#127919;</div>
+        <div>
+          <div class="risk-title">Customer Concentration</div>
+          <div class="risk-desc">~88% revenue from Hero MotoCorp. Revenue CAGR over 5 years is &minus;1% &mdash; Hero volumes have stagnated. Any market share loss, volume cut, or supplier switch flows directly and immediately into Munjal Showa's topline with no offsetting revenue.</div>
+          <div class="risk-severity sev-high">HIGH SEVERITY</div>
+        </div>
+      </div>
+      <div class="risk-card fade-up" style="transition-delay:0.05s">
+        <div class="risk-icon">&#128197;</div>
+        <div>
+          <div class="risk-title">Margin Compression (2% OPM)</div>
+          <div class="risk-desc">At 2% OPM, even a 50bps input cost increase wipes 25% of operating profit. Steel, aluminium, and freight are volatile inputs. Hero as the dominant customer dictates pricing terms &mdash; Munjal has minimal ability to pass through cost increases.</div>
+          <div class="risk-severity sev-high">HIGH SEVERITY</div>
+        </div>
+      </div>
+      <div class="risk-card fade-up" style="transition-delay:0.1s">
+        <div class="risk-icon">&#128184;</div>
+        <div>
+          <div class="risk-title">Related Party Pricing (RPT)</div>
+          <div class="risk-desc">Transactions with Hero group entities may not always be at arm's length. SENTINEL agent flagged RPT concerns. At 2% OPM, even marginal transfer pricing against minority shareholders would be material.</div>
+          <div class="risk-severity sev-med">MEDIUM SEVERITY</div>
+        </div>
+      </div>
+      <div class="risk-card fade-up" style="transition-delay:0.15s">
+        <div class="risk-icon">&#9889;</div>
+        <div>
+          <div class="risk-title">EV Transition Risk</div>
+          <div class="risk-desc">Hero is accelerating its EV transition. EV suspensions use different architecture, potentially reducing content-per-vehicle. Showa Corp (parent) is globally active in EV suspensions &mdash; a partial hedge &mdash; but India adoption timeline and per-unit economics remain uncertain.</div>
+          <div class="risk-severity sev-med">MEDIUM SEVERITY</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- JARGON BUSTER -->
+<section id="jargon">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-tag">JARGON BUSTER</div>
+      <h2 class="section-title">Finance Terms, Explained Simply</h2>
+      <p class="section-subtitle">Click any term to expand. Examples use real Munjal Showa live data.</p>
+    </div>
+    <div class="jargon-grid">
+
+      <div class="jargon-card" onclick="toggleJargon(this)">
+        <div class="jargon-header"><span class="jargon-term">DCF &mdash; Discounted Cash Flow</span><span class="jargon-toggle">+</span></div>
+        <div class="jargon-body">
+          <div class="jargon-simple">&#128161; "What is future cash worth today?"</div>
+          <div class="jargon-detail">&#8377;100 today is worth more than &#8377;100 in five years due to inflation and opportunity cost. DCF adds up all future cash flows, discounted back to today.</div>
+          <div class="jargon-example">Munjal Showa: FY25 FCF = &#8377;31 Cr (actual). Projected 5 years at 5% growth, discounted at 13.65% WACC + &#8377;50/share net cash = Base case &#8377;140/share.</div>
+        </div>
+      </div>
+
+      <div class="jargon-card" onclick="toggleJargon(this)">
+        <div class="jargon-header"><span class="jargon-term">WACC</span><span class="jargon-toggle">+</span></div>
+        <div class="jargon-body">
+          <div class="jargon-simple">&#128161; "The minimum return you'd demand for this risk"</div>
+          <div class="jargon-detail">Weighted Average Cost of Capital. Blends cost of equity and debt. Since Munjal Showa has zero debt, WACC equals cost of equity only.</div>
+          <div class="jargon-example">7.15% risk-free rate + 0.85 &times; 7.65% equity premium = 13.65% WACC. The stock only adds value if annual return exceeds 13.65%.</div>
+        </div>
+      </div>
+
+      <div class="jargon-card" onclick="toggleJargon(this)">
+        <div class="jargon-header"><span class="jargon-term">OPM &mdash; Operating Profit Margin</span><span class="jargon-toggle">+</span></div>
+        <div class="jargon-body">
+          <div class="jargon-simple">&#128161; "How much profit per &#8377;100 sold?"</div>
+          <div class="jargon-detail">Operating Profit &divide; Revenue. Shows how efficiently core operations run, before interest and tax effects. Auto ancillary sector average is 8&ndash;12%.</div>
+          <div class="jargon-example">Munjal Showa OPM FY25 = 2%. Only &#8377;2 operating profit per &#8377;100 sold. Critical vulnerability to any input cost spike.</div>
+        </div>
+      </div>
+
+      <div class="jargon-card" onclick="toggleJargon(this)">
+        <div class="jargon-header"><span class="jargon-term">P/B &mdash; Price to Book</span><span class="jargon-toggle">+</span></div>
+        <div class="jargon-body">
+          <div class="jargon-simple">&#128161; "How much are you paying vs the company's net worth?"</div>
+          <div class="jargon-detail">Share Price &divide; Book Value per Share. P/B below 1.0 means you are buying net assets at a discount. Can signal undervaluation or a value trap if ROE is too low.</div>
+          <div class="jargon-example">Munjal Showa P/B = 0.66&times;. You pay &#8377;110.46 for &#8377;167 of net assets &mdash; a 34% discount. But ROE of 3.9% means those assets earn below WACC.</div>
+        </div>
+      </div>
+
+      <div class="jargon-card" onclick="toggleJargon(this)">
+        <div class="jargon-header"><span class="jargon-term">ROE &mdash; Return on Equity</span><span class="jargon-toggle">+</span></div>
+        <div class="jargon-body">
+          <div class="jargon-simple">&#128161; "How well is shareholder money being used?"</div>
+          <div class="jargon-detail">Net Profit &divide; Shareholders' Equity. If ROE is below WACC, the company is destroying value &mdash; it costs more capital than it earns back for shareholders.</div>
+          <div class="jargon-example">Munjal Showa ROE FY25 = 3.9% vs WACC 13.65%. For every &#8377;100 of equity capital, only &#8377;3.90 of profit is generated. Value destruction is ongoing.</div>
+        </div>
+      </div>
+
+      <div class="jargon-card" onclick="toggleJargon(this)">
+        <div class="jargon-header"><span class="jargon-term">FCF &mdash; Free Cash Flow</span><span class="jargon-toggle">+</span></div>
+        <div class="jargon-body">
+          <div class="jargon-simple">&#128161; "Real cash left after running the business"</div>
+          <div class="jargon-detail">Operating Cash Flow minus Capital Expenditure. FCF is more reliable than accounting profit because it shows actual cash generation, not paper earnings.</div>
+          <div class="jargon-example">Munjal Showa FCF FY25 = &#8377;31 Cr vs PAT &#8377;29 Cr. FCF exceeds profit &mdash; strong cash quality. FCF yield = 7.0% vs market cap. Dividends are fully covered by FCF.</div>
+        </div>
+      </div>
+
+      <div class="jargon-card" onclick="toggleJargon(this)">
+        <div class="jargon-header"><span class="jargon-term">VRS &mdash; Voluntary Retirement Scheme</span><span class="jargon-toggle">+</span></div>
+        <div class="jargon-body">
+          <div class="jargon-simple">&#128161; "Paying employees to retire early to cut costs"</div>
+          <div class="jargon-detail">Companies offer VRS when they need to reduce headcount. It is a one-time charge that depresses current earnings but lowers the recurring cost base from the next year onward.</div>
+          <div class="jargon-example">Munjal Showa booked &#8377;2.2 Cr VRS charge in Q3 FY26. This distorts TTM ROCE to 0.27%. Post-VRS, the wage bill drops &mdash; bullish for FY27 margins if trend continues.</div>
+        </div>
+      </div>
+
+      <div class="jargon-card" onclick="toggleJargon(this)">
+        <div class="jargon-header"><span class="jargon-term">Dividend Yield</span><span class="jargon-toggle">+</span></div>
+        <div class="jargon-body">
+          <div class="jargon-simple">&#128161; "Annual cash income from holding the stock"</div>
+          <div class="jargon-detail">Annual Dividend per Share &divide; Share Price. A real, cash-backed yield provides a return floor regardless of share price movement. Payout ratio shows sustainability.</div>
+          <div class="jargon-example">Munjal Showa: &#8377;4.50/share dividend at CMP &#8377;110.46 = 4.07% yield. Payout ratio 62% of EPS &#8377;7.26 = sustainable. Better than current 1-year FD rates at most banks.</div>
+        </div>
+      </div>
+
+      <div class="jargon-card" onclick="toggleJargon(this)">
+        <div class="jargon-header"><span class="jargon-term">Beta</span><span class="jargon-toggle">+</span></div>
+        <div class="jargon-body">
+          <div class="jargon-simple">&#128161; "How much does this stock move vs the market?"</div>
+          <div class="jargon-detail">Beta of 1.0 = moves exactly with the market. Below 1.0 = less volatile (defensive). Above 1.0 = more volatile (aggressive). Lower beta stocks lose less in downturns.</div>
+          <div class="jargon-example">Munjal Showa Beta = 0.85 (live). It is 15% less volatile than the broader market. In a 10% Nifty fall, expect roughly an 8.5% fall in MUNJALSHOW.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-logo">FINANCE AUTOMATIONS</div>
+    <div class="footer-badges">
+      <div class="footer-badge">CFA STANDARDS</div>
+      <div class="footer-badge">FRM FRAMEWORK</div>
+      <div class="footer-badge">DCF + COMPS + CSI</div>
+      <div class="footer-badge">LIVE: SCREENER.IN</div>
+      <div class="footer-badge">31 MAR 2026</div>
+    </div>
+    <div class="footer-text">
+      Generated by a multi-agent financial analysis system (HYDRA &middot; SENTINEL &middot; APEX &middot; FORTRESS &middot; TORRENT &middot; ORACLE &middot; PULSE &middot; SIGMA)
+      calibrated to CFA Institute research standards and FRM risk frameworks.
+      All data sourced live from Screener.in and BusinessToday as of 31 Mar 2026.
+      For educational and informational purposes only. Not investment advice.
+      Consult a SEBI-registered advisor before investing.
+    </div>
+    <div style="margin-top:16px;font-size:11px;color:var(--text3);font-family:var(--mono);">
+      Author: Kishamya Trikha &nbsp;|&nbsp; FRM L1 Cleared &nbsp;|&nbsp; FRM L2 + CFA Candidate
+    </div>
+  </div>
+</footer>
+
+<script>
+// INTERSECTION OBSERVER
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// JARGON TOGGLE
+function toggleJargon(card) {
+  const body = card.querySelector('.jargon-body');
+  const tog  = card.querySelector('.jargon-toggle');
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.jargon-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.jargon-toggle').forEach(t => { t.textContent = '+'; });
+  if (!isOpen) { body.classList.add('open'); tog.textContent = '\u2212'; }
+}
+
+// ANIMATED COUNTER
+function animateCounter(el, target, duration, decimals) {
+  const start = performance.now();
+  function update(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
+    el.textContent = (ease * target).toFixed(decimals);
+    if (t < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// CSI ANIMATION — Live calibrated
+// News(30%):-0.20, Mgmt(35%):+0.18, Corp(25%):+0.30, Price(10%):-0.85
+// CSI = -0.06 + 0.063 + 0.075 - 0.085 = -0.007
+const csiObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const csiVal = -0.0070;
+    const fillPct = ((csiVal + 1) / 2) * 100;
+    animateCounter(document.getElementById('csiCounter'), csiVal, 1500, 4);
+    setTimeout(() => {
+      document.getElementById('csiFill').style.width = fillPct + '%';
+    }, 200);
+    const streams = [
+      { id: 'news',  score: -0.20, pct: 40,   color: 'var(--red)' },
+      { id: 'mgmt',  score:  0.18, pct: 59,   color: 'var(--amber)' },
+      { id: 'corp',  score:  0.30, pct: 65,   color: 'var(--green)' },
+      { id: 'price', score: -0.85, pct: 7.5,  color: 'var(--red)' },
+    ];
+    streams.forEach((s, i) => {
+      setTimeout(() => {
+        const bar = document.getElementById('bar-' + s.id);
+        const sc  = document.getElementById('score-' + s.id);
+        if (bar) { bar.style.width = s.pct + '%'; bar.style.background = s.color; }
+        if (sc)  { sc.style.color = s.color; animateCounter(sc, s.score, 1000, 2); }
+      }, 300 + i * 150);
+    });
+    csiObserver.disconnect();
+  });
+}, { threshold: 0.3 });
+const csiSection = document.getElementById('sentiment');
+if (csiSection) csiObserver.observe(csiSection);
+
+// SENSITIVITY CHART — Live recalibrated (FCF0 = Rs31 Cr, 5% growth, +Rs50/sh net cash)
+const sensitivityCtx = document.getElementById('sensitivityChart');
+if (sensitivityCtx) {
+  new Chart(sensitivityCtx, {
+    type: 'bar',
+    data: {
+      labels: ['11%', '12%', '13.65%', '14%', '15%'],
+      datasets: [
+        { label: 'TGR 3%', data: [160, 142, 125, 118, 110], backgroundColor: 'rgba(248,81,73,0.6)' },
+        { label: 'TGR 4%', data: [177, 158, 140, 131, 120], backgroundColor: 'rgba(210,153,34,0.6)' },
+        { label: 'TGR 5%', data: [200, 178, 158, 147, 133], backgroundColor: 'rgba(63,185,80,0.6)' },
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { labels: { color: '#8b949e', font: { size: 11 } } },
+        tooltip: { callbacks: { label: ctx => '\u20b9' + ctx.raw + '/share' } }
+      },
+      scales: {
+        x: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' },
+             title: { display: true, text: 'WACC \u2192', color: '#484f58', font: { size: 11 } } },
+        y: { ticks: { color: '#8b949e', callback: v => '\u20b9' + v }, grid: { color: '#21262d' },
+             title: { display: true, text: 'Intrinsic Value (\u20b9/sh)', color: '#484f58', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+// PROJECTION CHART — FY23-FY25 actual, FY26-FY28 base projection
+const projCtx = document.getElementById('projectionChart');
+if (projCtx) {
+  new Chart(projCtx, {
+    type: 'line',
+    data: {
+      labels: ['FY23', 'FY24', 'FY25 (A)', 'FY26E', 'FY27E', 'FY28E'],
+      datasets: [
+        {
+          label: 'Revenue (\u20b9 Cr)',
+          data: [1119, 1173, 1250, 1325, 1405, 1489],
+          borderColor: '#58a6ff', backgroundColor: 'rgba(88,166,255,0.08)',
+          fill: true, tension: 0.4, pointBackgroundColor: '#58a6ff',
+          pointRadius: [4, 4, 6, 4, 4, 4]
+        },
+        {
+          label: 'Oper. Profit (\u20b9 Cr)',
+          data: [22, 15, 25, 27, 29, 32],
+          borderColor: '#3fb950', backgroundColor: 'rgba(63,185,80,0.06)',
+          fill: true, tension: 0.4, pointBackgroundColor: '#3fb950',
+          pointRadius: [4, 4, 6, 4, 4, 4]
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { labels: { color: '#8b949e', font: { size: 11 } } },
+        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': \u20b9' + ctx.raw + ' Cr' } }
+      },
+      scales: {
+        x: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } },
+        y: { ticks: { color: '#8b949e', callback: v => '\u20b9' + v + ' Cr' }, grid: { color: '#21262d' } }
+      }
+    }
+  });
+}
+
+// PEER RADAR — Live data
+const radarCtx = document.getElementById('peerRadar');
+if (radarCtx) {
+  new Chart(radarCtx, {
+    type: 'radar',
+    data: {
+      labels: ['Rev Growth 3Y', 'OPM %', 'ROE %', 'FCF Yield %', 'Div Yield %'],
+      datasets: [
+        {
+          label: 'Munjal Showa (Live)',
+          data: [6, 2, 3.9, 7.0, 4.07],
+          borderColor: '#d29922', backgroundColor: 'rgba(210,153,34,0.15)',
+          pointBackgroundColor: '#d29922'
+        },
+        {
+          label: 'Peer Median (Est.)',
+          data: [10, 9, 10, 3, 1.5],
+          borderColor: '#8b949e', backgroundColor: 'rgba(139,148,158,0.1)',
+          pointBackgroundColor: '#8b949e'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#8b949e', font: { size: 11 } } } },
+      scales: {
+        r: {
+          ticks: { color: '#8b949e', backdropColor: 'transparent', font: { size: 10 } },
+          grid: { color: '#21262d' },
+          pointLabels: { color: '#8b949e', font: { size: 11 } }
+        }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>
